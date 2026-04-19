@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水 | Tomasz King</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            margin: 0;
+            overflow: hidden;
+        }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* The Panel Base */
+        .panel {
+            flex: 1 1 0%;
+            transition: flex 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            will-change: flex;
+        }
+        
+        /* Edge panels get more base space */
+        .panel-edge {
+            flex: 1.3 1 0%;
+        }
+        
+        /* The Expanded State */
+        .panel.active {
+            flex: 4.5 1 0%;
+        }
+
+        /* Content Visibility */
+        .description-box {
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.6s ease, opacity 0.4s ease;
+        }
+        .panel.active .description-box {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        /* Indicator Line */
+        .indicator {
+            width: 0;
+            transition: width 0.7s ease;
+        }
+        .panel.active .indicator {
+            width: 100%;
+        }
+        .w-13 {
+            width: 3rem;
+        }
+        .h-13 {
+            height: 3rem;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Logo -->
+    <div class="absolute top-8 left-8 z-50 flex items-center gap-3 pointer-events-none">
+        <div class="h-13 w-13 flex items-center justify-center rounded-sm">
+            <svg id="Layer_1" fill="#e8670d" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 2048 2080">
+            <path d="M900.54,466.19c-9.88-32.56-42.86-80.2-31.78-115.55,1.99-6.35,14.25-11.99,20.99-13.45,43.05-9.26,86.93,25.37,119.95,49.42,5.29,3.85,10.97,12.65,16.66,16.7,26.98,20.43,58.43,34.84,66.41,71.58,5.6,25.78-8.38,56.34-14.67,82.85-3.98,17.01-7.2,34.2-9.65,51.51-13.21,94.7-18.49,190.36-15.79,285.96,8.64-6.5,32.21-23.18,46.45-36.24,18.6-15.12,32.1-27.83,41.75-36.76,23.5-21.86,60.06-55.11,83.26-77.3,39.61-36.94,74.77-75.47,85.48-107.3,6.1-20.14-8.9-40.31,9.86-40.39-11.77-15.18,19.39-6.99,25.01-8.28,18.38-4.21,42.25-9.7,59.9,3.74,37.25,28.35,92.17,45.77,106.49,94.42,10.06,34.22,4.5,57.8-28.96,65.32-12.2,3.28-38.69,3.82-49.76,10.59-75.01,45.86-129.97,109.13-200.86,161.04-21.14,15.48-60.79,46.79-85.43,56.76-6.52,2.64,113.42-96.53,106.92-93.72l-136.14,98.56c3.93,5.93,42.18,34.95,48.59,41.07,11.81,11.41,25.6,25.2,36.9,37.12,32.55,34.38,47.08,54.06,79.17,88.91,5.01,5.45,21.92,23.62,25.73,27.58,5.24,5.36,19.88,19.6,28.44,27.8,37.75,36.19,81.7,62.9,129.29,83.43,14.81,6.38,28.53,15.23,44.48,19.76,5.85,1.88,25.94,11.18,31.75,13.27,44.27,18.74,77.95,31.17,124.28,43.96,15.69,4.33,28.11,8.52,43.96,12.51,6.82,1.99,38.08,9.12,43.04,10.49,15.75,3.91,12.49,2.93,28.3,6.66-18.48,4.09-80.9,2-44.47,11.68-28.48,4.08-69.66,6.93-24.68,15.94-18.23,2.63-23.66,3.34-31.85,4.46-33.41,4.17-59.91,13.19-18.54,14.83-3.09,9.22-21.68,3.14-30.61,16.09-25.49,12.62-86.38,12.07-115.39,14.29-19.39,1.77-35.94,13.15-55.59,13.62-16.17.39-31.08-3.35-46.38-8.3-27.16-8.79-47.8-30.47-67.61-50.6-60.76-61.74-108.71-134.84-164.06-201.3-25.36-30.54-51.53-59.04-78.96-87.61-17.04-17.74-33.65-35.76-51.81-52.35-2.1,26.24-12.76,218.28-8.29,229.92,3.51,9.18,1.7,58.99,2.39,73.84,1.43,36.15,3.52,72.27,6.28,108.34,6.13,74.64,27.52,201.21-57.21,239.69-32.1,14.58-75.64-7.05-96.05-33.09-14.58-18.6-21.57-44.74-38.11-62.38-24.47-28.05-52.78-52.05-78.29-78.98-8.54-9.13-16.74-18.56-24.61-28.29-1.85-2.27-11.45-13.89-12.98-15.88-2.08-2.63-14.19-19.39-14-21.69l16.58,14.06c13.16,10.34,24.18,18,39.4,24.69-13.71-15.56-38.87-37.44-43.34-42.63-6.7-7.47-27.85-26.65-25.79-33.46l35.7,23.83c.42.3,3.19.02,2.1-.82l-1.65-1.36c-16.69-12.89-25.65-22.39-39.97-37.67-11.29-12.22-18.53-23.82-20.54-29.71,5.55,2.25,23.32,18.24,27.79,21.49,13.99,11.89,27.35,21.68,42.27,32.38,6.04,4.35,10.36,6.99,16.82,10.73-2.02-4.66-5.9-9.67-6.74-13.83,20.52,12.98,91.54,57.64,113.89,52.99,3.81-.79,6.08-3.26,8.09-6.5,7.56-12.18,7.13-31.08,8.08-45.19,2.15-16.38,2.91-32.58,4.52-48.95-.16-5.64.87-19.33,1.18-25.31.83-15.59,1.53-31.18,2.09-46.77,3.06-63.79,5.51-127.62,7.33-191.46,2.1-97.57,5.24-194.82,4.2-292.43-1.03-56.49-2.99-112.96-5.89-169.39-2.66-58.27-5.09-113.56-8.91-171.91-.6-3.89-.99-9.52-1.26-13.48-1.01-14.52-3.79-29.15-5.14-43.55Z"/>
+            <path d="M448.56,1515.34c-6.45,4.78-13.49,11.16-20.71,17.45-12.01,10.57-32.75,29.88-49.31,38.6,10-15.04,53.94-80.69,64.09-99.93,8.43-18.13,20.47-38.46,29.64-57.73,25.02-51.84,47.09-105.11,66.08-159.52.44-2.16,3.02-8.92,3.88-11.35,9.42-30.52,61.35-202.51,49.05-221.32-6.35-.31-17.68,7.46-23.11,10.82-16.6,10.28-32.87,21.45-49.59,31.54-9.38,5.65-18.7,11.52-29.22,14.74-9.05,2.76-20.05.22-29.06-2.03-40.64-10.49-73.53-39.04-101.12-69.93-12.94-14.48-24.49-27.29-23.83-48.45.1-3.14.88-12.3,2.94-14.47,6.43-6.75,28.85-5.38,37.12-4.55,21.1,2.12,42.55,3.57,63.55-.19,31.7-5.68,63.97-19.52,94.21-31,55.31-20.99,110.75-44.31,163.49-71.38,9.06-4.65,17.75-11.02,26.24-16.49,7.88-4.63,19.39-17.49,27.98-19.66,10.68-2.69,26.28,1.46,36.84,3.88,31.53,7.21,98.59,25.15,94.36,69.08-1.03,10.95-6.36,21.01-14.78,27.92-15.27,12.31-49.49,13.78-68.67,17.65-21.65,4.36-102.32,29.28-109.15,49.33,1.56,6.55,27.23,20.87,35.44,30.54,15.41,18.16,44.39,58.01,31.65,83.39-3.53,7.02-21.89,22.56-26.52,32.3-9.95,20.96-16.75,43.98-23.64,65.76-7.82,25.11-16.25,50.01-25.3,74.69-4.11,10.52-8.62,22.98-13.48,33-9.63,27.49-40.76,88.59-57.12,112.39-3.84,5.67-32.51,48.59-50.4,62.34,17.4-25.79,30.03-58.55,27.38-52.21-29.48,38.8-41.99,53.98-76.68,87.74-8.64,8.58-17.76,14.75-21.66,14.9-2.49-1.98,2.99-6.54,6.56-11.67,4.83-6.15,11.86-15.07,15.49-22.21-31.01,26.05-50.3,52.38-88.61,74.17"/>
+            </svg>
+        </div>
+        <span class="text-sm font-bold tracking-[0.3em] uppercase hidden sm:block">
+            Tomasz King
+        </span>
+    </div>
+
+    <!-- Main Accordion Container -->
+    <div class="flex h-screen w-full flex-col md:flex-row overflow-hidden bg-black">
+        <!-- Tilted Wrapper: Tuned width and offset for edge visibility -->
+        <div class="flex h-full w-full md:w-[125%] md:-ml-[12.5%] md:-skew-x-[15deg] flex-col md:flex-row">
+            
+            <!-- Panel 1 (Edge) -->
+            <div class="panel panel-edge relative h-full overflow-hidden cursor-pointer border-b md:border-b-0 md:border-r border-white/10 group" onmouseenter="activate(this)" onmouseleave="deactivate(this)">
+                <div class="absolute inset-0 h-full w-[180%] -left-[40%] md:skew-x-[15deg] md:scale-[1.5]">
+                    <img src="images/002.jpg" class="h-full w-full object-cover" alt="Urban">
+                    <div class="absolute inset-0 bg-black/50 group-hover:bg-black/30 transition-colors duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-blue-600/40 to-transparent opacity-70"></div>
+                </div>
+                <div class="relative h-full w-full md:skew-x-[15deg] flex items-center justify-center pl-12 md:pl-64 pr-12 md:pr-24">
+                    <div class="max-w-md w-full text-center md:text-left">
+                        <span class="text-[10px] font-mono mb-4 block opacity-50 tracking-[0.4em] uppercase">Service 01</span>
+                        <h2 class="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-4">
+                            <span class="block">Travel</span>
+                            <span class="block">Content</span>
+                        </h2>
+                        <div class="description-box space-y-6">
+                            <p class="text-lg text-white/90 leading-relaxed font-light">Documenting journeys through photography, video, and writing. Remote trails, unfamiliar cities, stories from the road.</p>
+                            <a href="https://www.turczynski.com/portfolio/travel" class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] border-b border-white/20 pb-2 hover:border-white transition-colors">
+                                View Project
+                                <svg height="1.2rem" width="1.2rem" version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+                                     viewBox="0 0 512 512"  xml:space="preserve">
+                                <style type="text/css">
+                                    .st0{fill:#e8670d;}
+                                </style>
+                                <g>
+                                    <path class="st0" d="M286.105,88.898c-100.217,0.008-181.43,81.222-181.438,181.438c0.008,100.225,81.222,181.438,181.438,181.446
+                                        c100.225-0.008,181.439-81.222,181.446-181.446C467.544,170.119,386.33,88.906,286.105,88.898z M179.43,163.661
+                                        c10.19-10.181,21.832-18.91,34.562-25.85c-6.736,10.316-12.612,21.932-17.518,34.646h-25.04
+                                        C174.01,169.444,176.627,166.463,179.43,163.661z M153.741,197.944h34.714c-4.795,18.48-7.623,38.589-8.501,59.644h-44.06
+                                        C137.7,236.103,143.897,215.901,153.741,197.944z M153.757,342.736c-9.86-17.966-16.057-38.168-17.864-59.661h43.883
+                                        c0.877,21.106,3.849,41.164,8.661,59.661H153.757z M179.43,377.01c-2.802-2.802-5.419-5.774-7.986-8.788h25.04
+                                        c3.554,9.219,7.581,17.888,12.089,25.875c1.748,3.072,3.614,5.951,5.496,8.814C201.295,395.963,189.645,387.225,179.43,377.01z
+                                         M273.366,420.555c-1.266-0.101-2.542-0.16-3.808-0.304c-4.153-1.706-8.282-3.96-12.393-7.024
+                                        c-12.333-9.16-24.043-24.752-33.109-45.005h49.31V420.555z M273.366,342.736h-58.445c-5.26-18-8.518-38.184-9.481-59.661h67.926
+                                        V342.736z M273.366,257.588h-68.112c0.963-21.468,4.34-41.644,9.582-59.644h58.53V257.588z M273.366,172.458h-49.243
+                                        c2.094-4.677,4.28-9.176,6.644-13.339c7.801-13.837,16.944-24.617,26.398-31.674c4.112-3.057,8.24-5.302,12.385-7.008
+                                        c1.266-0.143,2.55-0.202,3.816-0.312V172.458z M418.478,197.944c9.844,17.957,16.04,38.159,17.846,59.644h-43.89
+                                        c-0.878-21.097-3.85-41.146-8.662-59.644H418.478z M392.788,163.661c2.803,2.802,5.42,5.783,7.995,8.797h-25.056
+                                        c-3.546-9.219-7.582-17.889-12.098-25.884c-1.739-3.064-3.613-5.943-5.479-8.814C370.906,144.716,382.565,153.454,392.788,163.661z
+                                         M298.844,120.125c1.266,0.11,2.549,0.169,3.816,0.312c4.136,1.706,8.274,3.951,12.384,7.008
+                                        c12.343,9.159,24.044,24.769,33.119,45.013h-49.319V120.125z M298.844,197.944h58.453c5.252,17.999,8.51,38.184,9.472,59.644
+                                        h-67.925V197.944z M341.451,381.552c-7.809,13.837-16.952,24.626-26.407,31.675c-4.11,3.064-8.248,5.318-12.393,7.024
+                                        c-1.266,0.144-2.541,0.202-3.807,0.304v-52.333h49.252C345.993,372.89,343.816,377.399,341.451,381.552z M298.844,342.736v-59.661
+                                        h68.111c-0.962,21.477-4.339,41.662-9.582,59.661H298.844z M392.788,377.01c-10.19,10.198-21.831,18.919-34.562,25.85
+                                        c6.728-10.307,12.604-21.924,17.509-34.638h25.038C398.208,371.236,395.591,374.208,392.788,377.01z M418.46,342.736h-34.705
+                                        c4.803-18.472,7.623-38.581,8.501-59.661h44.068C434.518,304.568,428.322,324.77,418.46,342.736z"/>
+                                    <path class="st0" d="M401.652,459.001c-36.09,22.101-75.928,32.604-115.328,32.604c-74.477-0.008-147.146-37.567-188.884-105.721
+                                        c-22.102-36.09-32.604-75.929-32.604-115.329c0.009-74.485,37.568-147.129,105.73-188.884L159.92,64.288
+                                        C85.503,109.868,44.432,189.274,44.449,270.555c-0.009,43.022,11.506,86.626,35.608,125.974
+                                        C125.628,470.93,205.043,512.009,286.324,512c43.021,0,86.625-11.506,125.982-35.608l-10.654-17.382V459.001z"/>
+                                    <path class="st0" d="M244.587,69.818h95.387c9.818,0,17.787-3.317,17.787-13.152c0-9.819-18.8-19.333-28.618-19.333h-19.704
+                                        l-40.1-36.099c-2.009-2.22-9.97-0.768-12.384-0.759c-2.98,0.017-2.33,4.778-1.182,7.547l11.718,29.311h-28.062l-15.39-24.448
+                                        c-2.702-2.946-6.932-3.942-10.654-2.499c-3.732,1.444-6.188,5.032-6.188,9.025l-0.253,17.922v5.293
+                                        C206.943,57.644,224.993,69.818,244.587,69.818z"/>
+                                </g>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="indicator absolute bottom-0 left-0 h-1 bg-white z-20"></div>
+            </div>
+
+            <!-- Panel 2 -->
+            <div class="panel relative h-full overflow-hidden cursor-pointer border-b md:border-b-0 md:border-r border-white/10 group" onmouseenter="activate(this)" onmouseleave="deactivate(this)">
+                <div class="absolute inset-0 h-full w-[180%] -left-[40%] md:skew-x-[15deg] md:scale-[1.2]">
+                    <img src="images/003.jpg" class="h-full w-full object-cover" alt="Wilderness">
+                    <div class="absolute inset-0 bg-black/50 group-hover:bg-black/30 transition-colors duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-green-600/40 to-transparent opacity-70"></div>
+                </div>
+                <div class="relative h-full w-full md:skew-x-[15deg] flex items-center justify-center px-12 md:px-24">
+                    <div class="max-w-md w-full text-center md:text-left">
+                        <span class="text-[10px] font-mono mb-4 block opacity-50 tracking-[0.4em] uppercase">Service 02</span>
+                        <h2 class="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-4">
+                            <span class="block">Overland</span>
+                            <span class="block">Expeditions</span>
+                        </h2>
+                        <div class="description-box space-y-6">
+                            <p class="text-lg text-white/90 leading-relaxed font-light">Leading and documenting off-road adventures through demanding terrain. Route planning, trips, full content coverage.</p>
+                            <a href="https://www.turczynski.com/portfolio/motor-sport" class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] border-b border-white/20 pb-2 hover:border-white transition-colors">
+                                View Project
+                                <svg fill="#e8670d" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+                                     width="1.2rem" height="1.2rem" viewBox="0 0 943.2 943.2" xml:space="preserve"
+                                    >
+                                <g>
+                                    <g>
+                                        <path d="M204.2,564.3c-56.9,0-103.2,46.3-103.2,103.2s46.3,103.2,103.2,103.2s103.2-46.3,103.2-103.2S261.1,564.3,204.2,564.3z
+                                             M204.2,714.2c-25.8,0-46.7-21-46.7-46.8c0-25.801,21-46.801,46.7-46.801c25.8,0,46.8,21,46.8,46.801
+                                            C251,693.2,230,714.2,204.2,714.2z"/>
+                                        <path d="M733.1,564.3c-56.899,0-103.2,46.3-103.2,103.2S676.2,770.7,733.1,770.7c56.9,0,103.2-46.3,103.2-103.2
+                                            S790,564.3,733.1,564.3z M779.899,667.5c0,25.8-21,46.8-46.8,46.8s-46.8-21-46.8-46.8s21-46.8,46.8-46.8
+                                            S779.899,641.7,779.899,667.5z"/>
+                                        <path d="M915.6,562.2h-12.7L902.7,300.8c0-15.2-12.301-27.5-27.5-27.5H368.7c-8.801,0-17.2,4.3-22.4,11.5l-101.7,142L75.4,426.4
+                                            c-15.2,0-27.5,12.3-27.5,27.5V562.1L27.8,561.9h-0.3C12.3,561.9,0,574.2,0,589.4v30c0,15,12.2,27.399,27.2,27.5h45.6
+                                            c0,0,2.2-10.9,3.8-16.301c1.5-5.3,3.4-10.5,5.6-15.6c2.2-5.1,4.7-10,7.5-14.7c2.8-4.8,5.9-9.3,9.2-13.7c3.4-4.399,7-8.6,10.9-12.5
+                                            c2.6-2.699,5.4-5.199,8.2-7.6c24-20.5,54.6-31.8,86.1-31.8c31.6,0,62.2,11.3,86.2,31.8c23.7,20.3,39.6,48.3,44.8,78.9l0.3,2.1
+                                            h266.5l0.4-2.1c5.1-30.601,21-58.601,44.8-78.9c24-20.5,54.601-31.8,86.2-31.8s62.2,11.3,86.2,31.8c23.7,20.3,39.6,48.3,44.7,78.9
+                                            l0.3,2.1h51.2c15.199,0,27.5-12.3,27.5-27.5v-30.2C943.1,574.5,930.8,562.2,915.6,562.2z M449.2,429.3H327.399
+                                            c-12.199,0-19.3-13.8-12.199-23.7l56.3-79c4.7-6.6,12.3-10.5,20.399-10.5h57.5c13.801,0,25,11.2,25,25v63.2
+                                            C474.2,418.1,463,429.3,449.2,429.3z M545.1,341.2c0-6,2.3-11.7,6.601-15.9c4.199-4.2,9.899-6.6,15.899-6.6h256
+                                            c6,0,11.7,2.3,15.9,6.6c4.2,4.3,6.6,9.9,6.6,15.9v63.2c0,12.399-10.1,22.5-22.5,22.5h-256c-12.399,0-22.5-10.101-22.5-22.5V341.2z
+                                            "/>
+                                        <path d="M424.6,172.5c-19.3,0-35,15.7-35,35s15.7,35,35,35h422c19.3,0,35-15.7,35-35s-15.7-35-35-35H424.6z"/>
+                                    </g>
+                                </g>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="indicator absolute bottom-0 left-0 h-1 bg-white z-20"></div>
+            </div>
+
+            <!-- Panel 3 -->
+            <div class="panel relative h-full overflow-hidden cursor-pointer border-b md:border-b-0 md:border-r border-white/10 group" onmouseenter="activate(this)" onmouseleave="deactivate(this)">
+                <div class="absolute inset-0 h-full w-[180%] -left-[40%] md:skew-x-[15deg] md:scale-[1.1]">
+                    <img src="images/006.jpg" class="h-full w-full object-cover" alt="Oceanic">
+                    <div class="absolute inset-0 bg-black/50 group-hover:bg-black/30 transition-colors duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-cyan-600/40 to-transparent opacity-70"></div>
+                </div>
+                <div class="relative h-full w-full md:skew-x-[15deg] flex items-center justify-center px-12 md:px-24">
+                    <div class="max-w-md w-full text-center md:text-left">
+                        <span class="text-[10px] font-mono mb-4 block opacity-50 tracking-[0.4em] uppercase">Service 03</span>
+                        <h2 class="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-4">
+                            <span class="block">Software</span>
+                            <span class="block">Architecture</span>
+                        </h2>
+                        <div class="description-box space-y-6">
+                            <p class="text-lg text-white/90 leading-relaxed font-light">Designing scalable systems, defining technical direction, and building architectures that hold up as projects grow.</p>
+                            <a href="https://www.turczynski.com/services/drupal" class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] border-b border-white/20 pb-2 hover:border-white transition-colors">
+                                View Project
+                                <?xml version="1.0" encoding="utf-8"?>
+                                <svg width="1.2rem" height="1.2rem" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.01005 0.858582L6.01005 14.8586L7.98995 15.1414L9.98995 1.14142L8.01005 0.858582Z" fill="#e8670d"/>
+                                <path d="M12.5 11.5L11.0858 10.0858L13.1716 8L11.0858 5.91422L12.5 4.5L16 8L12.5 11.5Z" fill="#e8670d"/>
+                                <path d="M2.82843 8L4.91421 10.0858L3.5 11.5L0 8L3.5 4.5L4.91421 5.91422L2.82843 8Z" fill="#e8670d"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="indicator absolute bottom-0 left-0 h-1 bg-white z-20"></div>
+            </div>
+
+            <!-- Panel 4 -->
+            <div class="panel relative h-full overflow-hidden cursor-pointer border-b md:border-b-0 md:border-r border-white/10 group" onmouseenter="activate(this)" onmouseleave="deactivate(this)">
+                <div class="absolute inset-0 h-full w-[180%] -left-[40%] md:skew-x-[15deg] md:scale-[1.2]">
+                    <img src="images/004.jpg" class="h-full w-full object-cover" alt="Desert">
+                    <div class="absolute inset-0 bg-black/50 group-hover:bg-black/30 transition-colors duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-orange-600/40 to-transparent opacity-70"></div>
+                </div>
+                <div class="relative h-full w-full md:skew-x-[15deg] flex items-center justify-center px-12 md:px-24">
+                    <div class="max-w-md w-full text-center md:text-left">
+                        <span class="text-[10px] font-mono mb-4 block opacity-50 tracking-[0.4em] uppercase">Service 04</span>
+                        <h2 class="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-4">
+                            <span class="block">Drone</span>
+                            <span class="block">Services</span>
+                        </h2>
+                        <div class="description-box space-y-6">
+                            <p class="text-lg text-white/90 leading-relaxed font-light">Cinematic FPV aerial footage. Fast proximity flying, smooth reveals, perspectives traditional drones cannot capture.</p>
+                            <a href="https://www.turczynski.com/droneworks" class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] border-b border-white/20 pb-2 hover:border-white transition-colors">
+                                View Project
+                                <svg height="1.2rem" width="1.2rem" version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
+                                     viewBox="0 0 512 512"  xml:space="preserve">
+                                <style type="text/css">
+                                    .st0{fill:#e8670d;}
+                                </style>
+                                <g>
+                                    <path class="st0" d="M296.81,161.734c2.532-1.052,5.042-2.166,7.529-3.341c2.334-1.098,4.637-2.257,6.888-3.524
+                                        c-21.114-32.128,15.119-56.904,43.724-60.497c29.016-3.623,68.628,5.714,82.732,34.242c14.782,29.901-16.751,51.435-42.678,55.744
+                                        c-12.556,2.082-25.562,1.587-37.964-1.182c-4.654-1.037-5.073-1.32-8.04,2.036c-3.281,3.722-6.24,7.673-8.994,11.793
+                                        c37.384,12.578,96.699,9.832,119.102-28.185c14.386-24.409,0.512-51.237-20.138-66.607c-20.931-15.553-47.796-22.686-73.648-22.686
+                                        c-28.811,0-64.54,9.498-78.804,37.148c-7.238,14.036-5.675,30.328,2.357,43.631C291.501,164.725,292.409,163.55,296.81,161.734z"/>
+                                    <path class="st0" d="M93.855,199.812c24.714,6.873,51.686,5.447,75.92-2.662c-2.296-3.493-9.306-15.813-13.592-14.608
+                                        c-5.18,1.465-10.511,2.479-15.859,3.067c-12.494,1.38-25.325,0.533-37.4-3.074c-12.464-3.837-24.775-10.71-31.534-22.273
+                                        c-7.544-12.99-4.538-27.98,4.554-39.33c18.52-22.51,52.442-30.1,80.276-25.668c27.705,4.409,60.55,28.589,41.557,59.292
+                                        c3.585,1.945,17.079,10.397,20.359,8.581c2.701-1.495,4.638-8.314,5.614-10.923c5.889-15.515,2.265-32.198-8.36-44.676
+                                        c-17.285-20.306-46.629-27.614-72.343-27.552c-22.853,0-46.278,5.614-65.913,17.491c-19.68,11.907-37.995,33.181-33.288,57.789
+                                        C48.438,179.294,71.963,193.726,93.855,199.812z"/>
+                                    <path class="st0" d="M371.587,338.29c7.36,14.706,26.018,21.785,41.542,16.125c24.585-8.97,14.577-37.072-5.332-44.356
+                                        c-10.839-3.257-20.893-5.172-31.106-11.16c-19.566-11.457-36.774-28.269-49.262-47.156c-5.476-8.284-11.678-18.551-11.373-28.864
+                                        c0.298-10.16,5.408-20.13,10.74-28.544c11.587-18.292,29.733-35.699,51.374-40.772c7.865-1.632,18.513-3.829,18.841-14.21
+                                        c0.603-19.161-31.732-21.8-42.952-12.845c-2.342,1.861-3.371,3.509-4.447,6.079c-2.22,5.302-4.096,9.566-8.414,13.876
+                                        c-15.866,15.805-39.39,25.21-60.641,30.977c-22.694,6.148-43.098,3.57-65.082-4.317c-18.422-6.614-45.462-17.461-54.341-36.538
+                                        c-0.9-1.93-1.037-4.035-2.014-5.934c-3.906-6.996-12.99-9.421-20.451-9.421c-10.244-0.03-29.108,6.499-25.919,20.13
+                                        c1.793,7.658,9.146,10.405,15.919,11.724c16.851,3.296,31.077,13.395,42.526,25.928c13.387,14.652,27.849,36.248,19.832,56.644
+                                        c-8.047,20.466-24.73,38.46-41.64,52.046c-12.815,10.298-26.767,17.902-42.785,21.625c-14.532,3.379-30.832,17.788-22.701,34.044
+                                        c4.89,9.778,16.69,13.623,26.98,12.799c7.994-0.64,23.868-5.789,26.439-14.806c2.8-9.847,9.61-18.071,16.995-24.92
+                                        c16.704-15.485,37.91-26.508,59.108-34.44c21.496-8.048,41.939-11.701,64.418-5.927c22.472,5.774,44.471,15.828,63.548,29.032
+                                        C354.333,314.08,364.562,324.255,371.587,338.29z"/>
+                                    <path class="st0" d="M138.668,121.23C139.401,121.23,136.342,121.222,138.668,121.23L138.668,121.23z"/>
+                                    <path class="st0" d="M499.812,304.979c-22.77-37.453-68.056-58.178-111.009-58.178c-14.829,0-29.772,2.418-43.655,7.696
+                                        c3.982,5.187,8.376,10.054,13.029,14.654c3.707,3.662,5.263,1.991,10.015,0.778c7.566-1.976,15.401-2.876,23.212-2.876
+                                        c20.504,0,41.182,6.278,58.101,17.888c17.964,12.258,32.434,31.724,33.792,53.99c1.244,20.488-9.45,39.314-26.301,50.543
+                                        c-35.882,23.913-88.705,14.752-118.416-14.982c-15.08-15.088-24.554-36.614-19.955-58.078c0.503-2.358,1.167-4.684,1.976-6.95
+                                        c1.213-3.41-0.206-2.96-3.067-4.569c-3.951-2.212-7.986-4.272-12.082-6.202c-2.228-1.045-6.743-3.928-8.497-2.952
+                                        c-0.474,0.267-0.672,1.594-1.038,2.029c-20.947,44.898,9.695,92.382,48.91,114.418c37.652,21.069,87.248,25.157,125.685,3.685
+                                        C511.064,393.211,524.038,344.842,499.812,304.979z"/>
+                                    <path class="st0" d="M191.759,305.269c-3.059,1.701-1.396,2.716-0.251,5.774c1.242,3.31,2.113,6.743,2.67,10.236
+                                        c3.493,22.022-7.186,43.571-23.189,58.201c-30.954,28.299-84.006,35.935-118.743,10.008C35.15,376.734,25.89,355.896,29.49,334.675
+                                        c3.692-21.763,19.177-39.734,37.605-50.94c17.941-10.908,39.421-16.133,60.36-14.676c5.385,0.397,10.74,1.205,15.98,2.517
+                                        c4.523,1.13,3.882,0.931,7.147-1.243c5.271-3.516,9.786-10.153,13.677-15.058c-13.15-4.584-27.018-6.788-40.939-6.788
+                                        c-43.503,0-89.407,21.152-111.917,59.506c-24.836,42.311-7.468,92.343,36.202,113.152c40.489,19.298,91.07,12.922,128.004-11.427
+                                        c37.102-24.448,62.115-72.922,38.064-115.121C206.153,297.686,198.861,301.318,191.759,305.269z"/>
+                                </g>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="indicator absolute bottom-0 left-0 h-1 bg-white z-20"></div>
+            </div>
+
+            <!-- Panel 5 (Edge) -->
+            <div class="panel panel-edge relative h-full overflow-hidden cursor-pointer border-b md:border-b-0 md:border-r border-white/10 group" onmouseenter="activate(this)" onmouseleave="deactivate(this)">
+                <div class="absolute inset-0 h-full w-[180%] -left-[40%] md:skew-x-[15deg] md:scale-[1]">
+                    <img src="images/005.jpg" class="h-full w-full object-cover" alt="Mountain">
+                    <div class="absolute inset-0 bg-black/50 group-hover:bg-black/30 transition-colors duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-purple-600/40 to-transparent opacity-70"></div>
+                </div>
+                <div class="relative h-full w-full md:skew-x-[15deg] flex items-center justify-center pl-12 md:pl-24 pr-12 md:pr-64">
+                    <div class="max-w-md w-full text-center md:text-left">
+                        <span class="text-[10px] font-mono mb-4 block opacity-50 tracking-[0.4em] uppercase">Service 05</span>
+                        <h2 class="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-4">
+                            <span class="block">Photo</span>
+                            <span class="block">Video</span>
+                        </h2>
+                        <div class="description-box space-y-6">
+                            <p class="text-lg text-white/90 leading-relaxed font-light">Professional photography and videography from shooting through post-production. Web, print, or broadcast ready.</p>
+                            <a href="https://www.turczynski.com/portfolio" class="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] border-b border-white/20 pb-2 hover:border-white transition-colors">
+                                View Project
+                                <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 10L18.5768 8.45392C19.3699 7.97803 19.7665 7.74009 20.0928 7.77051C20.3773 7.79703 20.6369 7.944 20.806 8.17433C21 8.43848 21 8.90095 21 9.8259V14.1741C21 15.099 21 15.5615 20.806 15.8257C20.6369 16.056 20.3773 16.203 20.0928 16.2295C19.7665 16.2599 19.3699 16.022 18.5768 15.5461L16 14M6.2 18H12.8C13.9201 18 14.4802 18 14.908 17.782C15.2843 17.5903 15.5903 17.2843 15.782 16.908C16 16.4802 16 15.9201 16 14.8V9.2C16 8.0799 16 7.51984 15.782 7.09202C15.5903 6.71569 15.2843 6.40973 14.908 6.21799C14.4802 6 13.9201 6 12.8 6H6.2C5.0799 6 4.51984 6 4.09202 6.21799C3.71569 6.40973 3.40973 6.71569 3.21799 7.09202C3 7.51984 3 8.07989 3 9.2V14.8C3 15.9201 3 16.4802 3.21799 16.908C3.40973 17.2843 3.71569 17.5903 4.09202 17.782C4.51984 18 5.07989 18 6.2 18Z" stroke="#e8670d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="indicator absolute bottom-0 left-0 h-1 bg-white z-20"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="absolute bottom-8 left-8 z-50 hidden md:block pointer-events-none">
+        <p class="text-[10px] font-mono opacity-40 uppercase tracking-[0.4em]">&copy; 2026 Turczynski Interactive Ltd.</p>
+    </div>
+
+    <!-- Script for stable hover -->
+    <script>
+        function activate(el) { el.classList.add('active'); }
+        function deactivate(el) { el.classList.remove('active'); }
+    </script>
+</body>
+</html>

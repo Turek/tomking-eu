@@ -1,0 +1,58 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    environment: production
+
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DEPLOY_SOURCE: ${{ vars.DEPLOY_SOURCE }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required variables
+        run: |
+          : "${DEPLOY_HOST:?DEPLOY_HOST is not set (configure repo variable)}"
+          : "${DEPLOY_USER:?DEPLOY_USER is not set (configure repo variable)}"
+          : "${DEPLOY_PATH:?DEPLOY_PATH is not set (configure repo variable)}"
+          echo "Deploying ${DEPLOY_SOURCE:-web/} -> ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}"
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          PORT="${DEPLOY_PORT:-22}"
+          if [ -n "${{ secrets.SSH_KNOWN_HOSTS }}" ]; then
+            echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$PORT" -H "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy with rsync
+        run: |
+          PORT="${DEPLOY_PORT:-22}"
+          SOURCE="${DEPLOY_SOURCE:-web/}"
+          case "$SOURCE" in */) ;; *) SOURCE="$SOURCE/" ;; esac
+          rsync -avz --delete \
+            -e "ssh -p $PORT -o StrictHostKeyChecking=yes" \
+            "$SOURCE" \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
