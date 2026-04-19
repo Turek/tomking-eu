@@ -13,7 +13,6 @@ jobs:
   deploy:
     name: Deploy to server
     runs-on: ubuntu-latest
-    environment: production
 
     env:
       DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
